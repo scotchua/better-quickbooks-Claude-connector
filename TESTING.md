@@ -26,6 +26,15 @@ helper scripts (standard library only, nothing to pip install). The test calls
 Python, those tests fail while everything else passes, so a bare Node container
 image shows failures that are not real.
 
+Vitest's setup gives each test file a fresh temporary HOME, token directory,
+client registry, policy path and audit directory, and clears inherited QBO_
+settings. Child processes inherit the same isolation. QBO_ENV_FILE selects an
+absent temporary file so neither the server nor doctor opens the repository's
+.env. Production still defaults to the repository .env. The local-files fence
+starts unset, matching a clean installation; tests that need a fence use temp
+paths. Encryption uses a dummy environment key, bypassing platform key stores
+and .qbo-key. Tests of doctor defaults use a temporary source-only layout.
+
 **Pass:** every test file passes; use the count printed by the current run
 (the suite grows with each safety contract). This covers the security-critical logic:
 query escaping, CSV sign and date handling, the import journal's crash-window

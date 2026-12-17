@@ -6,8 +6,10 @@ import { __test, checkWritePolicy, policyFor, validatePolicy, writeAmount } from
 
 let directory;
 
+const isolatedPath = process.env.QBO_POLICY_FILE;
+
 afterEach(async () => {
-  delete process.env.QBO_POLICY_FILE;
+  process.env.QBO_POLICY_FILE = isolatedPath;
   if (directory) await rm(directory, { recursive: true, force: true });
   directory = null;
 });

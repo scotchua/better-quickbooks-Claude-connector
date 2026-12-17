@@ -14,8 +14,10 @@ beforeEach(async () => {
   process.env.QBO_TOKEN_KEY = "d".repeat(64);
 });
 
+const isolatedPath = process.env.QBO_CLIENTS_FILE;
+
 afterEach(async () => {
-  delete process.env.QBO_CLIENTS_FILE;
+  process.env.QBO_CLIENTS_FILE = isolatedPath;
   await rm(dir, { recursive: true, force: true });
 });
 

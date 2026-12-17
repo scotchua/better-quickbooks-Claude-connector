@@ -17,7 +17,7 @@ import { resolveEnvPath } from "./util.js";
 import { tokensDir } from "./token-directory.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ENV_FILE = path.join(ROOT, ".env");
+const ENV_FILE = process.env.QBO_ENV_FILE || path.join(ROOT, ".env");
 const results = [];
 
 const add = (status, check, detail, next_step) =>
