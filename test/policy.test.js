@@ -10,8 +10,10 @@ import { writeAmount, txnDates, checkWritePolicy, policyFor, setCompanyPolicy, _
 const execFileP = promisify(execFile);
 const POLICY_MODULE_URL = new URL("../src/policy.js", import.meta.url).href;
 
+const isolatedPath = process.env.QBO_POLICY_FILE;
+
 afterEach(() => {
-  delete process.env.QBO_POLICY_FILE;
+  process.env.QBO_POLICY_FILE = isolatedPath;
 });
 
 async function withPolicy(policy) {

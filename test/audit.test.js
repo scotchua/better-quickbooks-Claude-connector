@@ -18,6 +18,8 @@ import {
   toolContext,
 } from "../src/audit.js";
 
+const isolatedAuditDir = process.env.QBO_AUDIT_DIR;
+
 describe("summarizeResponse", () => {
   it("extracts the affected entity, id, doc number, and total", () => {
     expect(summarizeResponse({ Invoice: { Id: "145", DocNumber: "1042", TotalAmt: 500 }, time: "x" }))
@@ -77,7 +79,7 @@ describe("audit file", () => {
       expect(first.path).toBe("/invoice");
       expect(JSON.parse(lines[1]).ok).toBe(false);
     } finally {
-      delete process.env.QBO_AUDIT_DIR;
+      process.env.QBO_AUDIT_DIR = isolatedAuditDir;
     }
   });
 
@@ -90,7 +92,7 @@ describe("audit file", () => {
     try {
       await expect(record({ kind: "api_write" })).resolves.toBeUndefined();
     } finally {
-      delete process.env.QBO_AUDIT_DIR;
+      process.env.QBO_AUDIT_DIR = isolatedAuditDir;
     }
   });
 });
@@ -103,7 +105,7 @@ describe("audit modes", () => {
   const origDir = process.env.QBO_AUDIT_DIR;
   afterEach(() => {
     if (origMode === undefined) delete process.env.QBO_AUDIT; else process.env.QBO_AUDIT = origMode;
-    if (origDir === undefined) delete process.env.QBO_AUDIT_DIR; else process.env.QBO_AUDIT_DIR = origDir;
+    if (origDir === undefined) process.env.QBO_AUDIT_DIR = isolatedAuditDir; else process.env.QBO_AUDIT_DIR = origDir;
   });
 
   it("writes nothing at all when off", async () => {
@@ -144,7 +146,7 @@ describe("durable write recovery ledger", () => {
   const origDir = process.env.QBO_AUDIT_DIR;
   const origMode = process.env.QBO_AUDIT;
   afterEach(() => {
-    if (origDir === undefined) delete process.env.QBO_AUDIT_DIR; else process.env.QBO_AUDIT_DIR = origDir;
+    if (origDir === undefined) process.env.QBO_AUDIT_DIR = isolatedAuditDir; else process.env.QBO_AUDIT_DIR = origDir;
     if (origMode === undefined) delete process.env.QBO_AUDIT; else process.env.QBO_AUDIT = origMode;
   });
 
@@ -298,7 +300,7 @@ describe("findWriteByRequestId", () => {
   const origDir = process.env.QBO_AUDIT_DIR;
   const origMode = process.env.QBO_AUDIT;
   afterEach(() => {
-    if (origDir === undefined) delete process.env.QBO_AUDIT_DIR; else process.env.QBO_AUDIT_DIR = origDir;
+    if (origDir === undefined) process.env.QBO_AUDIT_DIR = isolatedAuditDir; else process.env.QBO_AUDIT_DIR = origDir;
     if (origMode === undefined) delete process.env.QBO_AUDIT; else process.env.QBO_AUDIT = origMode;
   });
 

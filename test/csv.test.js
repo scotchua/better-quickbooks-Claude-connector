@@ -24,6 +24,8 @@ import {
   __test as csvTest,
 } from "../src/csv.js";
 
+const isolatedAuditDir = process.env.QBO_AUDIT_DIR;
+
 describe("parseCSV", () => {
   const multilineCSV = 'Date,Amount,Description\n1/2/26,-4.50,"Fictional\nBookshop"\n1/3/26,-7.25,"Imaginary\nCafe';
 
@@ -238,7 +240,7 @@ describe("import journal", () => {
     process.env.QBO_AUDIT_DIR = dir;
   });
   afterEach(async () => {
-    delete process.env.QBO_AUDIT_DIR;
+    process.env.QBO_AUDIT_DIR = isolatedAuditDir;
     await rm(dir, { recursive: true, force: true });
   });
 

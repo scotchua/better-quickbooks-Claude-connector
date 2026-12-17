@@ -15,8 +15,10 @@ import path from "node:path";
 import { policyFor, checkWritePolicy } from "../src/policy.js";
 import { realmSiblingSlugs, duplicateRealms } from "../src/company-registry.js";
 
+const isolatedPath = process.env.QBO_POLICY_FILE;
+
 afterEach(() => {
-  delete process.env.QBO_POLICY_FILE;
+  process.env.QBO_POLICY_FILE = isolatedPath;
 });
 
 async function withPolicy(policy) {

@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,9 +20,17 @@ const paths = [
 ];
 let directory;
 let defaultExportPath;
+let doctorRoot;
 
 beforeAll(async () => {
   directory = await realpath(await mkdtemp(path.join(tmpdir(), "qbo-env-paths-")));
+  // Only source code is copied: never copy repository operator files. Default
+  // path diagnostics intentionally read files, so run them in a clean layout.
+  doctorRoot = path.join(directory, "connector");
+  await mkdir(doctorRoot);
+  await cp(path.join(ROOT, "src"), path.join(doctorRoot, "src"), { recursive: true });
+  await writeFile(path.join(doctorRoot, "package.json"), '{"type":"module"}');
+  await symlink(path.join(ROOT, "node_modules"), path.join(doctorRoot, "node_modules"), process.platform === "win32" ? "junction" : "dir");
   // Register the real server's tools without opening a stdio transport.
   const connect = vi.spyOn(McpServer.prototype, "connect").mockResolvedValue();
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -40,7 +48,7 @@ afterAll(async () => {
 });
 
 function doctor() {
-  const result = spawnSync(process.execPath, [path.join(ROOT, "src", "doctor.js"), "--json"], {
+  const result = spawnSync(process.execPath, [path.join(doctorRoot, "src", "doctor.js"), "--json"], {
     cwd: directory,
     env: process.env,
     encoding: "utf8",
@@ -127,7 +135,10 @@ describe("doctor/runtime path parity", () => {
           : detail.startsWith("No policy file is active at ")
             ? detail.slice("No policy file is active at ".length).split(";")[0]
             : detail.split(/ (?:is |can be created )/)[0];
-        expect(reportedPath, check).toBe(resolve());
+        const runtimePath = resolve();
+        const expected = !value && runtimePath.startsWith(ROOT)
+          ? path.join(doctorRoot, path.relative(ROOT, runtimePath)) : runtimePath;
+        expect(reportedPath, check).toBe(expected);
       }
       const files = results.find((row) => row.check === "QBO_FILES_DIR");
       if (value) {

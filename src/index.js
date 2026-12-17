@@ -16,7 +16,8 @@ import { createHash, randomUUID } from "node:crypto";
 import dotenv from "dotenv";
 // Load .env by absolute path (relative to this file), not the current working
 // directory — Claude Desktop launches the server from a different cwd.
-const dotenvResult = dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
+// QBO_ENV_FILE explicitly selects an alternate file (also used by doctor).
+const dotenvResult = dotenv.config({ path: process.env.QBO_ENV_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
 // Host apps can inject empty-string env values, which would otherwise beat the
 // .env file (a failure mode reported against Intuit's MCP server). Treat empty
 // as unset, but never clobber a real value: shell overrides like
